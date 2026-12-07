@@ -15,5 +15,8 @@ class MailLogSeeder extends Seeder
         MailLog::factory()
             ->count(50)
             ->create();
+
+        MailLog::factory()->trapped()->count(5)->create();
+        MailLog::factory()->redirected()->count(3)->create();
     }
 }

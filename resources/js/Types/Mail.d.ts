@@ -13,6 +13,8 @@ type Mail = Model & {
     sent_at: string;
     status: string;
     error_message: string | null;
+    trapped_recipients: Array<string> | null;
+    trap_redirected_to: string | null;
     text: string | null;
     attachments: Array<{
         id: number;

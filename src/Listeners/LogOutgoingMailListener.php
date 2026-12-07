@@ -2,6 +2,7 @@
 
 namespace GearboxSolutions\MailLog\Listeners;
 
+use GearboxSolutions\MailLog\MailTrap;
 use GearboxSolutions\MailLog\Models\MailLog;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Str;
@@ -12,9 +13,9 @@ class LogOutgoingMailListener
     /**
      * Handle the event.
      *
-     * @return void
+     * Returns false to cancel the send when every recipient has been trapped.
      */
-    public function handle(MessageSending $event)
+    public function handle(MessageSending $event): ?bool
     {
         $message = $event->message;
         $headers = $message->getHeaders();
@@ -46,6 +47,9 @@ class LogOutgoingMailListener
         $contentBody = $message->getTextBody();
         $attachments = $message->getAttachments();
 
+        // Apply the mail trap after capturing the original recipients and subject
+        $trapResult = MailTrap::fromConfig()->apply($message);
+
         MailLog::create([
             'message_id' => $messageId,
             'from_email' => $from_email,
@@ -56,10 +60,14 @@ class LogOutgoingMailListener
             'subject' => $subject,
             'content_html' => $contentHtml,
             'content_text' => $contentBody,
-            'status' => 'pending',
+            'status' => $trapResult->cancelled ? 'trapped' : 'pending',
             'sent_at' => now(),
             'attachments' => $attachments,
+            'trapped_recipients' => $trapResult->trappedAny() ? $trapResult->trappedRecipients : null,
+            'trap_redirected_to' => $trapResult->redirectedTo,
         ]);
+
+        return $trapResult->cancelled ? false : null;
     }
 
     /**

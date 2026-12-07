@@ -4,7 +4,9 @@ namespace GearboxSolutions\MailLog\Tests;
 
 use GearboxSolutions\MailLog\Providers\MailLogServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\ServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Tighten\Ziggy\ZiggyServiceProvider;
 
 class TestCase extends Orchestra
 {
@@ -13,6 +15,8 @@ class TestCase extends Orchestra
     protected function getPackageProviders($app)
     {
         return [
+            ServiceProvider::class,
+            ZiggyServiceProvider::class,
             MailLogServiceProvider::class,
         ];
     }
