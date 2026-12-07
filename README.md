@@ -70,9 +70,39 @@ php artisan mail-log:delete-old {days} --yes
 
 ## Configuration
 
-### Authentication and middleware
+### Dashboard authorization
 
-All messages are visible at the `/mail-logs` url. By default, this is protected by the `Illuminate\Session\Middleware\AuthenticateSession` middlware. This means that any logged-in user can see all email messages sent. You can change this by changing the `middleware` array in the published `config/mail-log.php` file.
+All messages are visible at the `/mail-log` url. Access is controlled by the `viewMailLog` [authorization gate](https://laravel.com/docs/authorization#gates). By default, the Mail Log is **only accessible in the `local` environment**. Every other environment returns a `403` until you define your own gate.
+
+To grant access in other environments, define the `viewMailLog` gate in the `boot` method of your `App\Providers\AppServiceProvider`:
+
+```php
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+
+public function boot(): void
+{
+    Gate::define('viewMailLog', function (?User $user = null) {
+        return in_array($user?->email, [
+            'admin@example.com',
+        ]);
+    });
+}
+```
+
+The gate receives the currently authenticated user, or `null` for guests. Your definition replaces the package's default, so if you still want open access locally, include `app()->environment('local')` in your check.
+
+### Middleware
+
+The Mail Log routes use the `web` middleware group by default, so the session and authenticated user are available to the gate. You can add more middleware, such as `auth`, which redirects guests to your login page, by changing the `middleware` array in the published `config/mail-log.php` file:
+
+```php
+'middleware' => ['web', 'auth'],
+```
+
+The package's authorization middleware is always applied after the middleware listed here.
+
+> **Upgrading:** Earlier versions defaulted to the `AuthenticateSession` middleware. That middleware doesn't require a logged-in user, so the Mail Log wasn't protected. If you published the config file, update `middleware` to `['web']` (or similar), and define the `viewMailLog` gate for any environment other than `local`.
 
 ### Database
 
