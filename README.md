@@ -78,6 +78,50 @@ All messages are visible at the `/mail-logs` url. By default, this is protected 
 
 By default, this package stores all emails sent by your server in the `mail-logs` table of the default database. You can change the database connection used by adjusting the `database` attribute in the published `config/mail-log.php`
 
+### Mail Trap
+
+The mail trap stops outgoing email from reaching real recipients, such as your clients, in non-production environments. Trapped email is still logged, so you can see exactly what would have been sent in the Mail Log UI. Use the "Trapped only" filter to list it.
+
+**By default, the trap is enabled in every environment except `production` and `testing`.** When it is enabled, every recipient is trapped unless it matches the allowlist, so with no configuration at all, nothing is sent.
+
+| Env variable | Default | Description |
+| --- | --- | --- |
+| `MAIL_LOG_TRAP_ENABLED` | `true` unless `APP_ENV` is `production` or `testing` | Turn the trap on or off, overriding the environment default |
+| `MAIL_LOG_TRAP_ALLOWLIST` | _(empty)_ | Comma-separated recipients that may receive mail |
+| `MAIL_LOG_TRAP_DENYLIST` | _(empty)_ | Comma-separated recipients that are always trapped, even if allowlisted |
+| `MAIL_LOG_TRAP_REDIRECT_TO` | _(empty)_ | Send trapped mail to this address instead of dropping it |
+| `MAIL_LOG_TRAP_SUBJECT_PREFIX` | `true` | Add `[TRAPPED: ...]` to the subject of redirected mail |
+
+List entries can be an exact address (`dev@example.com`), a domain (`example.com` or `@example.com`), or a wildcard (`*@*.example.com`, `qa+*@example.com`). Matching is case-insensitive. A bare domain does not include its subdomains.
+
+```dotenv
+MAIL_LOG_TRAP_ALLOWLIST=gearboxgo.com,qa@client.com
+MAIL_LOG_TRAP_DENYLIST=ceo@gearboxgo.com
+```
+
+How each message is handled:
+
+- To, CC and BCC recipients are checked individually. Trapped recipients are removed and the rest still receive the message.
+- If every recipient is trapped, the message is not sent and is logged with the status `trapped`.
+- If `MAIL_LOG_TRAP_REDIRECT_TO` is set, trapped recipients are replaced with that address. The message gets an `X-Mail-Log-Original-Recipients` header listing who was trapped, and a subject prefix unless that is disabled.
+- The log always records the original recipients. Partially trapped and redirected mail is tagged in the UI.
+
+To turn the trap off on your local machine, add `MAIL_LOG_TRAP_ENABLED=false` to your `.env`.
+
+## Upgrading
+
+### To 0.1.0
+
+- **The mail trap is enabled by default outside of `production` and `testing`.** After upgrading, local and staging environments stop sending email until you configure `MAIL_LOG_TRAP_ALLOWLIST` or set `MAIL_LOG_TRAP_ENABLED=false`. See [Mail Trap](#mail-trap).
+- A new migration adds the `trapped_recipients` and `trap_redirected_to` columns. Publish and run it:
+
+  ```bash
+  php artisan vendor:publish --tag="mail-log-migrations"
+  php artisan migrate
+  ```
+
+- If you published `config/mail-log.php` before, you can republish it or copy the new `trap` section. Without it, the package defaults (driven by the env variables above) still apply.
+
 ## Development
 
 This package is built using the following stack:

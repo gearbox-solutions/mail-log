@@ -11,11 +11,12 @@ class MailController extends Controller
 {
     public function index(Request $request)
     {
-        $mailQuery = MailLog::select(['id', 'from_email', 'to_email', 'subject', 'sent_at', 'from_name', 'attachments'])
+        $mailQuery = MailLog::select(['id', 'from_email', 'to_email', 'subject', 'sent_at', 'from_name', 'attachments', 'status', 'trapped_recipients', 'trap_redirected_to'])
             ->selectRaw('SUBSTRING(content_text, 1, 300) as content_text');
 
         $search = $request->input('search');
         $dates = $request->input('dates');
+        $trapped = $request->boolean('trapped');
 
         if ($search) {
             $mailQuery->where(function ($query) use ($search) {
@@ -34,6 +35,13 @@ class MailController extends Controller
                 date('Y-m-d 00:00:00', strtotime($startDate)),
                 date('Y-m-d 23:59:59', strtotime($endDate)),
             ]);
+        }
+
+        if ($trapped) {
+            $mailQuery->where(function ($query) {
+                $query->where('status', 'trapped')
+                    ->orWhereNotNull('trapped_recipients');
+            });
         }
 
         $mail = $mailQuery->latest('sent_at')->paginate(25);

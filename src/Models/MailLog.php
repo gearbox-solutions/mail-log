@@ -38,5 +38,6 @@ class MailLog extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'attachments' => 'array',
+        'trapped_recipients' => 'array',
     ];
 }

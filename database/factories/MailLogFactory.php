@@ -38,9 +38,28 @@ class MailLogFactory extends Factory
             'content_text' => $this->faker->paragraph,
             'headers' => $this->faker->randomElement([null, $this->faker->word]),
             'mailer' => $this->faker->randomElement([null, $this->faker->word]),
-            'status' => $this->faker->randomElement(['success', 'failed']),
+            'status' => $this->faker->randomElement(['sent', 'failed']),
             'error_message' => $this->faker->randomElement([null, $this->faker->sentence]),
             'attachments' => $attachments,
         ];
+    }
+
+    public function trapped(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => 'trapped',
+            'error_message' => null,
+            'trapped_recipients' => [$attributes['to_email']],
+        ]);
+    }
+
+    public function redirected(string $redirectTo = 'qa@example.com'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => 'sent',
+            'error_message' => null,
+            'trapped_recipients' => [$attributes['to_email']],
+            'trap_redirected_to' => $redirectTo,
+        ]);
     }
 }
