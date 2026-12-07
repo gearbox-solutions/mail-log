@@ -2,14 +2,19 @@
 
 use GearboxSolutions\MailLog\Http\Controllers\AssetController;
 use GearboxSolutions\MailLog\Http\Controllers\MailController;
+use GearboxSolutions\MailLog\Middleware\Authorize;
 use GearboxSolutions\MailLog\Middleware\HandleInertiaRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'mail-log',
-    'middleware' => array_merge([
-        HandleInertiaRequests::class,
-    ], config('mail-log.middleware', [])),
+    'middleware' => array_merge(
+        config('mail-log.middleware', ['web']),
+        [
+            Authorize::class,
+            HandleInertiaRequests::class,
+        ],
+    ),
 ], function () {
 
     Route::get('/', [MailController::class, 'index'])->name('mail.index');
