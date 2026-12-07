@@ -10,6 +10,8 @@ import Paginator from "primevue/paginator";
 import { router } from "@inertiajs/vue3";
 import SearchInput from "@/Components/SearchInput.vue";
 import DatePicker from "primevue/datepicker";
+import ToggleSwitch from "primevue/toggleswitch";
+import MailStatusTags from "@/Components/MailStatusTags.vue";
 
 defineProps({
     paginatedMail: {
@@ -20,7 +22,12 @@ defineProps({
 
 function changePage({ page }: { page: number }) {
     const goToPage = page + 1;
-    router.get(route("mail.index"), { page: goToPage, search: search.value, dates: dates.value });
+    router.get(route("mail.index"), {
+        page: goToPage,
+        search: search.value,
+        dates: formatDates(),
+        trapped: trapped.value ? 1 : undefined,
+    });
 }
 
 const search = ref(undefined);
@@ -32,7 +39,8 @@ const dates = ref<Array<Date | null>>(
           ]
         : [],
 );
-watch([search, dates], () => {
+const trapped = ref<boolean>(["1", "true"].includes(String(route().params.trapped)));
+watch([search, dates, trapped], () => {
     submitSearch();
 });
 
@@ -44,6 +52,7 @@ function submitSearch() {
             search: search.value,
             page: undefined,
             dates: formattedDates,
+            trapped: trapped.value ? 1 : undefined,
         },
         { preserveState: true, preserveScroll: true },
     );
@@ -81,7 +90,11 @@ function formatDates() {
                                 v-model="search"
                             />
                         </div>
-                        <div>
+                        <div class="flex items-center gap-x-4">
+                            <label class="flex items-center gap-x-2 text-sm">
+                                <ToggleSwitch v-model="trapped" />
+                                Trapped only
+                            </label>
                             <DatePicker
                                 v-model="dates"
                                 selection-mode="range"
@@ -116,7 +129,11 @@ function formatDates() {
                         </div>
                         <div class="flex items-center justify-between">
                             <div class="text-sm">{{ message.subject }}</div>
-                            <div class="text-muted-color">
+                            <div class="text-muted-color flex items-center gap-x-2">
+                                <MailStatusTags
+                                    :mail="message"
+                                    :show-sent="false"
+                                />
                                 <div
                                     v-if="message.attachments.length > 0"
                                     class="flex items-center gap-x-1"

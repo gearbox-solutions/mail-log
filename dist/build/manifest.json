@@ -1,33 +1,33 @@
 {
-  "_dayjs.min-DBi-1a5s.js": {
-    "file": "assets/dayjs.min-DBi-1a5s.js",
-    "name": "dayjs.min",
+  "_MailStatusTags.vue_vue_type_script_setup_true_lang-khXJwZT9.js": {
+    "file": "assets/MailStatusTags.vue_vue_type_script_setup_true_lang-khXJwZT9.js",
+    "name": "MailStatusTags.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
   "resources/js/Pages/Mail/MailIndex.vue": {
-    "file": "assets/MailIndex-D12dEDfc.js",
+    "file": "assets/MailIndex-BVTAgPCM.js",
     "name": "MailIndex",
     "src": "resources/js/Pages/Mail/MailIndex.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_dayjs.min-DBi-1a5s.js"
+      "_MailStatusTags.vue_vue_type_script_setup_true_lang-khXJwZT9.js"
     ]
   },
   "resources/js/Pages/Mail/MailShow.vue": {
-    "file": "assets/MailShow-B0ZpbOb2.js",
+    "file": "assets/MailShow-C3ipAalK.js",
     "name": "MailShow",
     "src": "resources/js/Pages/Mail/MailShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_dayjs.min-DBi-1a5s.js",
+      "_MailStatusTags.vue_vue_type_script_setup_true_lang-khXJwZT9.js",
       "resources/js/app.ts"
     ]
   },
   "resources/js/app.ts": {
-    "file": "assets/app-rWYSzFGP.js",
+    "file": "assets/app-AY88MCMC.js",
     "name": "app",
     "src": "resources/js/app.ts",
     "isEntry": true,
@@ -36,7 +36,7 @@
       "resources/js/Pages/Mail/MailShow.vue"
     ],
     "css": [
-      "assets/app-B_PZ3buC.css"
+      "assets/app-BDO3OlhG.css"
     ]
   }
 }
