@@ -6,6 +6,7 @@ use GearboxSolutions\MailLog\Providers\MailLogServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\ServiceProvider as InertiaServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Tighten\Ziggy\ZiggyServiceProvider;
 
 class TestCase extends Orchestra
 {
@@ -15,6 +16,7 @@ class TestCase extends Orchestra
     {
         return [
             InertiaServiceProvider::class,
+            ZiggyServiceProvider::class,
             MailLogServiceProvider::class,
         ];
     }

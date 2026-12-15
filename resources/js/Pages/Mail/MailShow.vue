@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Mail from "@/Types/Mail";
-import { Card, Tag } from "primevue";
+import { Card } from "primevue";
+import MailStatusTags from "@/Components/MailStatusTags.vue";
 import { PropType } from "vue";
 import dayjs from "dayjs";
 
@@ -46,12 +47,23 @@ defineProps({
                                     {{ mail.from_name ? `${mail.from_name} <${mail.from_email}>` : mail.from_email }}
                                 </p>
                             </div>
-                            <Tag
-                                :severity="mail.status === 'success' ? 'success' : 'danger'"
-                                :value="mail.status"
-                                rounded
-                            />
+                            <MailStatusTags :mail="mail" />
                         </div>
+                    </div>
+
+                    <!-- Mail Trap details (if any) -->
+                    <div
+                        v-if="mail.trapped_recipients?.length"
+                        class="flex-none rounded border border-amber-200 bg-amber-50 p-4 text-amber-900"
+                    >
+                        <p v-if="mail.status === 'trapped'">
+                            Not sent. All recipients were trapped by the mail trap.
+                        </p>
+                        <p v-else-if="mail.trap_redirected_to">
+                            Trapped recipients were redirected to {{ mail.trap_redirected_to }}.
+                        </p>
+                        <p v-else>Sent only to recipients allowed by the mail trap.</p>
+                        <p class="mt-1 text-sm">Trapped: {{ mail.trapped_recipients.join(", ") }}</p>
                     </div>
 
                     <!-- Error Message (if any) -->
