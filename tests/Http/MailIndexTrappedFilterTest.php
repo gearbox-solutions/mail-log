@@ -1,11 +1,13 @@
 <?php
 
 use GearboxSolutions\MailLog\Models\MailLog;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     config()->set('mail-log.middleware', []);
     $this->withoutVite();
+    Gate::define('viewMailLog', fn ($user = null) => true);
 });
 
 it('filters the index to trapped and partially trapped mail', function () {
