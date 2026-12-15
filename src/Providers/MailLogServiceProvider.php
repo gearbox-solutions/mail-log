@@ -6,6 +6,8 @@ use GearboxSolutions\MailLog\Commands\DeleteAllMailLogsCommand;
 use GearboxSolutions\MailLog\Commands\DeleteOldMailLogsCommand;
 use GearboxSolutions\MailLog\Listeners\LogOutgoingMailListener;
 use GearboxSolutions\MailLog\Listeners\UpdateEmailStatus;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\Event;
@@ -59,5 +61,23 @@ class MailLogServiceProvider extends ServiceProvider
         // Register event listeners
         Event::listen(MessageSending::class, LogOutgoingMailListener::class);
         Event::listen(MessageSent::class, UpdateEmailStatus::class);
+
+        $this->registerAuthorization();
+    }
+
+    /**
+     * Register the default "viewMailLog" gate.
+     *
+     * By default, the Mail Log is only accessible in the local environment.
+     * Applications can override this by defining their own "viewMailLog"
+     * gate, typically in the boot method of their AppServiceProvider.
+     */
+    protected function registerAuthorization(): void
+    {
+        $this->callAfterResolving(GateContract::class, function (GateContract $gate, Application $app) {
+            if (! $gate->has('viewMailLog')) {
+                $gate->define('viewMailLog', fn ($user = null) => $app->environment('local'));
+            }
+        });
     }
 }

@@ -11,7 +11,6 @@ return [
     |
     */
 
-    // disable the auth middleware which is used by default
-    'middleware' => [],
+    'middleware' => ['web'],
     'database' => 'sqlite',
 ];
